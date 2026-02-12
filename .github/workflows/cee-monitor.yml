@@ -1,0 +1,39 @@
+name: CEE Monitor - Surveillance des arrêtés CEE
+
+on:
+  schedule:
+    # 9h00 (UTC+1 = 8h UTC)
+    - cron: '0 8 * * *'
+    # 12h00 (UTC+1 = 11h UTC)
+    - cron: '0 11 * * *'
+    # 17h00 (UTC+1 = 16h UTC)
+    - cron: '0 16 * * *'
+  workflow_dispatch:  # Permet d'exécuter manuellement
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests beautifulsoup4
+      
+      - name: Run CEE Monitor
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_PASSWORD: ${{ secrets.GMAIL_PASSWORD }}
+          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
+        run: python cee_monitor.py
+      
+      - name: Log execution
+        run: echo "✅ CEE Monitor exécuté avec succès à $(date)"
